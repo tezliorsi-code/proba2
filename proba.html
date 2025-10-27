@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diáksorsoló (One-File HTML)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; /* Margók nullázása a teljes szélességű háttérhez */
+            padding: 20px; /* Belső margó a tartalomnak */
+            /* A háttérszín a megadott kép alapján (mélyebb bordó/lila árnyalat) */
+            background-color: #8B008B; /* Példa: Sötétlila - a képen lévő navigációs sávhoz hasonló */
+            color: #333; /* Alapértelmezett szövegszín */
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff; /* A konténer maradjon fehér a jó olvashatóságért */
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        #date-display {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        button {
+            padding: 10px 15px;
+            margin-right: 10px;
+            /* Gomb háttérszíne a háttérhez igazítva */
+            background-color: #A020F0; /* Példa: Közepes lila */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #8A2BE2; /* Sötétebb lila hoverre */
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px dashed #A020F0; /* Szegély színe is a témához */
+            background-color: #f0e6fa; /* Világosabb háttér az eredményeknek */
+            border-radius: 4px;
+            min-height: 50px;
+            white-space: pre-wrap;
+        }
+        .group-size-input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        label {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body onload="updateDate()">
+
+<div class="container">
+    <h1>Diáksorsoló 🎲</h1>
+    <p id="date-display">Aktuális dátum: <span id="currentDate"></span></p>
+    
+    <p>A diákok neveit soronként írja be (egy név egy sor):</p>
+    <textarea id="studentsInput">
+Példa Péter
+Minta Mari
+Teszt Tamás
+Random Réka
+Sorsoló Sándor
+Csoportos Csilla
+Kombinált Károly
+Véletlen Vanda
+    </textarea>
+
+    <button onclick="randomizeStudents()">1. Diákok sorbarendezése (random)</button>
+    <button onclick="drawOneStudent()">2. Kisorsol egy diákot</button>
+    <br><br>
+    <label for="groupSize">Csoportméret (fő):</label>
+    <input type="number" id="groupSize" value="3" min="1" class="group-size-input">
+    <button onclick="divideIntoGroups()">3. Csoportokba osztás</button>
+    
+    <div id="result">
+        **Eredmények**
+    </div>
+</div>
+
+<script>
+    function updateDate() {
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        const formattedDate = now.toLocaleDateString('hu-HU', options);
+        document.getElementById('currentDate').innerText = formattedDate;
+    }
+
+    function getStudents() {
+        const input = document.getElementById('studentsInput').value;
+        return input.split('\n')
+                    .map(name => name.trim())
+                    .filter(name => name.length > 0);
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function randomizeStudents() {
+        const students = getStudents();
+        if (students.length === 0) {
+            document.getElementById('result').innerText = 'Nincs beírva diák!';
+            return;
+        }
+
+        shuffleArray(students);
+
+        const resultText = '### 1. Diákok véletlenszerű sorrendje:\n' + 
+                           students.map((student, index) => `${index + 1}. ${student}`).join('\n');
+                           
+        document.getElementById('result').innerText = resultText;
+    }
+
+    function drawOneStudent() {
+        const students = getStudents();
+        if (students.length === 0) {
+            document.getElementById('result').innerText = 'Nincs beírva diák!';
+            return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * students.length);
+        const drawnStudent = students[randomIndex];
+
+        document.getElementById('result').innerText = `### 2. Kisorsolt diák:\n\n🎉 **${drawnStudent}** 🎉`;
+    }
+
+    function divideIntoGroups() {
+        const students = getStudents();
+        if (students.length === 0) {
+            document.getElementById('result').innerText = 'Nincs beírva diák!';
+            return;
+        }
+
+        shuffleArray(students); 
+        
+        const groupSize = parseInt(document.getElementById('groupSize').value);
+
+        if (isNaN(groupSize) || groupSize < 1) {
+            document.getElementById('result').innerText = 'Kérem adjon meg érvényes, 1-nél nagyobb csoportméretet!';
+            return;
+        }
+        
+        let resultText = `### 3. Diákok csoportokba osztása (Csoportméret: ${groupSize} fő):\n\n`;
+        let groupIndex = 1;
+
+        for (let i = 0; i < students.length; i += groupSize) {
+            const group = students.slice(i, i + groupSize);
+            resultText += `**${groupIndex}. Csoport (${group.length} fő):**\n- ${group.join('\n- ')}\n\n`;
+            groupIndex++;
+        }
+
+        document.getElementById('result').innerText = resultText;
+    }
+
+</script>
+
+</body>
+</html>
